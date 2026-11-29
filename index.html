@@ -230,7 +230,19 @@
 
         const MONTHS_DATA = [
             { name: "November", monthNum: 11, year: 2026, startOffset: 0, totalDays: 30 },
-            { name: "December", monthNum: 12, year: 2026, startOffset: 2, totalDays: 31 }
+            { name: "December", monthNum: 12, year: 2026, startOffset: 2, totalDays: 31 },
+            { name: "January", monthNum: 1, year: 2027, startOffset: 5, totalDays: 31 },
+            { name: "February", monthNum: 2, year: 2027, startOffset: 1, totalDays: 28 },
+            { name: "March", monthNum: 3, year: 2027, startOffset: 1, totalDays: 31 },
+            { name: "April", monthNum: 4, year: 2027, startOffset: 4, totalDays: 30 },
+            { name: "May", monthNum: 5, year: 2027, startOffset: 6, totalDays: 31 },
+            { name: "June", monthNum: 6, year: 2027, startOffset: 2, totalDays: 30 },
+            { name: "July", monthNum: 7, year: 2027, startOffset: 4, totalDays: 31 },
+            { name: "August", monthNum: 8, year: 2027, startOffset: 0, totalDays: 31 },
+            { name: "September", monthNum: 9, year: 2027, startOffset: 3, totalDays: 30 },
+            { name: "October", monthNum: 10, year: 2027, startOffset: 5, totalDays: 31 },
+            { name: "November", monthNum: 11, year: 2027, startOffset: 1, totalDays: 30 },
+            { name: "December", monthNum: 12, year: 2027, startOffset: 3, totalDays: 31 }
         ];
         const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -261,12 +273,16 @@
                 
                 const dayOfWeek = (currentMonth.startOffset + (day - 1)) % 7;
                 
-                // November: open all days EXCEPT November 20 and 21
-                // December: all days blocked (red) for now
+                // November 2026: open all days EXCEPT November 20 and 21
+                // December 2026: Open ONLY on Tuesday (2), Thursday (4), Saturday (6), and Sunday (0)
+                // All of 2027 (Jan–Dec): blocked (red) for now
                 let isBlocked = false;
-                if (currentMonth.monthNum === 11) {
+                if (currentMonth.year === 2026 && currentMonth.monthNum === 11) {
                     isBlocked = (day === 20 || day === 21);
-                } else if (currentMonth.monthNum === 12) {
+                } else if (currentMonth.year === 2026 && currentMonth.monthNum === 12) {
+                    const allowedDays = [0, 2, 4, 6]; // Sun, Tue, Thu, Sat
+                    isBlocked = !allowedDays.includes(dayOfWeek);
+                } else if (currentMonth.year === 2027) {
                     isBlocked = true;
                 }
 
