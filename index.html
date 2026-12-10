@@ -225,7 +225,7 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw1NK2eBnYuVevzWRCfLu1WLQoV7F_U8_TFYok-L2Kk1iR_0g21227noNwm_TEUn3cX/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz-2fFW6_zpCB4fKE_QEu8A8w9L4tyMRAuiEMHVuOTR7j_SNccz9Z9NNbikW2GkJRWN/exec";
 
         const MONTHS_DATA = [
             { name: "December", monthNum: 12, year: 2026, startOffset: 2, totalDays: 31 },
@@ -273,13 +273,11 @@
                 const dayOfWeek = (currentMonth.startOffset + (day - 1)) % 7;
                 const dateKey = `${currentMonth.year}-${currentMonth.monthNum}-${day}`;
                 
-                // December 2026: Open ONLY on Tuesday (2), Thursday (4), Saturday (6), and Sunday (0), EXCEPT Dec 17
-                // All of 2027 (Jan–Dec): blocked (red) for now (unless opened in Admin Panel)
                 let isBlocked = false;
                 if (adminDateOverrides.hasOwnProperty(dateKey)) {
                     isBlocked = adminDateOverrides[dateKey];
                 } else if (currentMonth.year === 2026 && currentMonth.monthNum === 12) {
-                    const allowedDays = [0, 2, 4, 6]; // Sun, Tue, Thu, Sat
+                    const allowedDays = [0, 2, 4, 6];
                     isBlocked = !allowedDays.includes(dayOfWeek) || day === 17;
                 } else if (currentMonth.year === 2027) {
                     isBlocked = true;
@@ -296,7 +294,6 @@
                 grid.appendChild(dayBtn);
             }
 
-            // Hide buttons with smooth opacity switch
             const prevBtn = document.getElementById('prevMonthBtn');
             const nextBtn = document.getElementById('nextMonthBtn');
 
@@ -346,7 +343,6 @@
                 const opt = document.createElement('option');
                 opt.value = timeStr;
                 opt.text = timeStr;
-
                 timeSelect.appendChild(opt);
             });
 
@@ -404,7 +400,6 @@
 
         renderCalendar();
 
-        // Kunin ang open/closed dates mula sa Admin Panel settings
         fetch(WEB_APP_URL)
             .then(res => res.json())
             .then(data => {
