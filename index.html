@@ -227,7 +227,7 @@
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz-2fFW6_zpCB4fKE_QEu8A8w9L4tyMRAuiEMHVuOTR7j_SNccz9Z9NNbikW2GkJRWN/exec";
 
-        const MONTHS_DATA = [
+        const ALL_MONTHS_DATA = [
             { name: "December", monthNum: 12, year: 2026, startOffset: 2, totalDays: 31 },
             { name: "January", monthNum: 1, year: 2027, startOffset: 5, totalDays: 31 },
             { name: "February", monthNum: 2, year: 2027, startOffset: 1, totalDays: 28 },
@@ -248,6 +248,11 @@
         let selectedBtn = null;
         let formattedSelectedDate = "";
         let adminDateOverrides = {};
+        let adminHiddenMonths = [];
+
+        function getActiveMonths() {
+            return ALL_MONTHS_DATA.filter(m => !adminHiddenMonths.includes(`${m.year}-${m.monthNum}`));
+        }
 
         function cleanString(str) {
             if (!str) return "";
@@ -255,10 +260,28 @@
         }
 
         function renderCalendar() {
-            const currentMonth = MONTHS_DATA[currentMonthIndex];
+            const activeMonths = getActiveMonths();
+            const grid = document.getElementById('calendarGrid');
+            const prevBtn = document.getElementById('prevMonthBtn');
+            const nextBtn = document.getElementById('nextMonthBtn');
+
+            if (activeMonths.length === 0) {
+                document.getElementById('calendarMonthTitle').innerText = "NO DATES OPEN";
+                grid.innerHTML = `<p class="col-span-7 text-xs text-gray-400 py-6">No schedule available right now.</p>`;
+                prevBtn.style.opacity = '0';
+                prevBtn.style.pointerEvents = 'none';
+                nextBtn.style.opacity = '0';
+                nextBtn.style.pointerEvents = 'none';
+                return;
+            }
+
+            if (currentMonthIndex >= activeMonths.length) {
+                currentMonthIndex = activeMonths.length - 1;
+            }
+
+            const currentMonth = activeMonths[currentMonthIndex];
             document.getElementById('calendarMonthTitle').innerText = `${currentMonth.name} ${currentMonth.year}`;
 
-            const grid = document.getElementById('calendarGrid');
             grid.innerHTML = '';
 
             for (let i = 0; i < currentMonth.startOffset; i++) {
@@ -294,14 +317,11 @@
                 grid.appendChild(dayBtn);
             }
 
-            const prevBtn = document.getElementById('prevMonthBtn');
-            const nextBtn = document.getElementById('nextMonthBtn');
-
             prevBtn.style.opacity = currentMonthIndex === 0 ? '0' : '1';
             prevBtn.style.pointerEvents = currentMonthIndex === 0 ? 'none' : 'auto';
 
-            nextBtn.style.opacity = currentMonthIndex === MONTHS_DATA.length - 1 ? '0' : '1';
-            nextBtn.style.pointerEvents = currentMonthIndex === MONTHS_DATA.length - 1 ? 'none' : 'auto';
+            nextBtn.style.opacity = currentMonthIndex === activeMonths.length - 1 ? '0' : '1';
+            nextBtn.style.pointerEvents = currentMonthIndex === activeMonths.length - 1 ? 'none' : 'auto';
         }
 
         function selectDate(day, dayOfWeek, monthObj, btn) {
@@ -391,7 +411,8 @@
         });
 
         document.getElementById('nextMonthBtn').addEventListener('click', () => {
-            if (currentMonthIndex < MONTHS_DATA.length - 1) {
+            const activeMonths = getActiveMonths();
+            if (currentMonthIndex < activeMonths.length - 1) {
                 currentMonthIndex++;
                 selectedBtn = null;
                 renderCalendar();
@@ -403,8 +424,9 @@
         fetch(WEB_APP_URL)
             .then(res => res.json())
             .then(data => {
-                if (data.settings && data.settings.dateOverrides) {
-                    adminDateOverrides = data.settings.dateOverrides;
+                if (data.settings) {
+                    if (data.settings.dateOverrides) adminDateOverrides = data.settings.dateOverrides;
+                    if (data.settings.hiddenMonths) adminHiddenMonths = data.settings.hiddenMonths;
                     renderCalendar();
                 }
             })
