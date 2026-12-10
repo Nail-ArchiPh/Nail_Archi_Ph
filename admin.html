@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nail Archi PH - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-blur-green { background: linear-gradient(135deg, #2d433b 0%, #1a2924 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .input-field { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2); color: white; }
+        .input-field:focus { border-color: #a3b899; outline: none; box-shadow: 0 0 10px rgba(163, 184, 153, 0.3); }
+        
+        .btn-luxe {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            backdrop-filter: blur(4px);
+            color: #fef3c7;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s ease;
+        }
+        .btn-luxe:hover:not(:disabled) {
+            border-color: rgba(251, 191, 36, 0.65);
+            background: rgba(251, 191, 36, 0.15);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-luxe-emerald {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            backdrop-filter: blur(4px);
+            color: #a7f3d0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-luxe-emerald:hover:not(:disabled) {
+            border-color: rgba(110, 231, 183, 0.7);
+            background: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-luxe-danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(239, 68, 68, 0.05) 100%);
+            border: 1px solid rgba(252, 165, 165, 0.35);
+            backdrop-filter: blur(4px);
+            color: #fecaca;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-luxe-danger:hover:not(:disabled) {
+            border-color: rgba(252, 165, 165, 0.7);
+            background: rgba(239, 68, 68, 0.25);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="bg-blur-green min-h-screen font-sans text-gray-200 py-8 px-4">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="max-w-sm mx-auto glass-card rounded-3xl p-8 shadow-2xl mt-16 text-center space-y-5">
+        <div class="text-amber-200/80 text-lg">✦</div>
+        <h1 class="text-2xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-emerald-100 to-amber-200 tracking-[0.2em] font-light">NAIL ARCHI PH</h1>
+        <p class="text-xs uppercase tracking-widest text-gray-400">Admin Portal</p>
+        
+        <form id="loginForm" class="space-y-4 pt-2">
+            <input type="password" id="adminPinInput" required placeholder="Enter Admin PIN" 
+                class="w-full px-4 py-3 rounded-full input-field text-center tracking-[0.3em] text-base">
+            <button type="submit" class="w-full btn-luxe py-3.5 px-6 rounded-full uppercase tracking-[0.2em] text-xs font-normal flex items-center justify-center gap-2">
+                <span class="text-amber-300/80 text-[10px]">✦</span> UNLOCK DASHBOARD <span class="text-amber-300/80 text-[10px]">✦</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- MAIN ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="max-w-6xl mx-auto space-y-6 hidden">
+        
+        <!-- Header -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-emerald-100 to-amber-200 tracking-[0.2em] font-light flex items-center gap-2">
+                    <span class="text-amber-200/80 text-sm">✦</span> <span class="italic font-normal">NAIL ARCHI PH</span> <span class="text-[11px] font-sans bg-amber-500/20 text-amber-200 border border-amber-300/30 px-2.5 py-0.5 rounded-full tracking-widest">ADMIN</span>
+                </h1>
+                <p class="text-sm text-gray-300 mt-1">Manage appointments, GCash verifications, and open/closed dates</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button onclick="loadAdminData()" class="btn-luxe px-5 py-2.5 rounded-full text-xs font-light tracking-wider flex items-center gap-1.5">
+                    <span class="text-amber-300/80 text-[10px]">✦</span> REFRESH
+                </button>
+                <button onclick="logout()" class="btn-luxe-danger px-5 py-2.5 rounded-full text-xs font-light tracking-wider flex items-center gap-1.5">
+                    LOCK <span class="text-red-300/80 text-[10px]">✦</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs uppercase tracking-wider text-gray-300 font-semibold">Active Bookings</p>
+                <p id="statTotal" class="text-3xl sm:text-4xl font-bold text-white mt-1">0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs uppercase tracking-wider text-gray-300 font-semibold">Confirmed Downpayments</p>
+                <p id="statDownpayments" class="text-3xl sm:text-4xl font-bold text-emerald-300 mt-1">₱0</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5 col-span-2 sm:col-span-1">
+                <p class="text-xs uppercase tracking-wider text-gray-300 font-semibold">Pending Verification</p>
+                <p id="statPending" class="text-3xl sm:text-4xl font-bold text-amber-300 mt-1">0</p>
+            </div>
+        </div>
+
+        <!-- Two Columns: Calendar Control & Bookings List -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Calendar Availability Manager -->
+            <div class="glass-card rounded-3xl p-6 space-y-4 lg:col-span-1">
+                <h2 class="text-base font-bold uppercase tracking-wider text-amber-100">Schedule Availability</h2>
+                <p class="text-sm text-gray-300 leading-relaxed">Click any date to toggle <span class="text-emerald-300 font-bold">Open (Green)</span> or <span class="text-red-400 font-bold">Closed (Red)</span>, then click Save.</p>
+
+                <div class="bg-black/25 p-4 rounded-2xl border border-white/10">
+                    <div class="flex justify-between items-center mb-3 gap-1">
+                        <button type="button" id="prevMonthBtn" class="btn-luxe px-3 py-1.5 rounded-full text-xs font-light tracking-wider flex items-center gap-1">
+                            <span class="text-amber-300/80 text-[9px]">✦</span> PREV
+                        </button>
+                        <div id="calendarMonthTitle" class="font-serif text-sm text-amber-100 uppercase tracking-[0.15em] font-light text-center">DECEMBER 2026</div>
+                        <button type="button" id="nextMonthBtn" class="btn-luxe px-3 py-1.5 rounded-full text-xs font-light tracking-wider flex items-center gap-1">
+                            NEXT <span class="text-amber-300/80 text-[9px]">✦</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-300 mb-2">
+                        <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+                    </div>
+                    <div id="adminCalendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-sm"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="toggleEntireMonth(true)" class="flex-1 btn-luxe-emerald py-2.5 px-2 rounded-full text-xs font-light tracking-wider uppercase">
+                            ✦ Open Month
+                        </button>
+                        <button type="button" onclick="toggleEntireMonth(false)" class="flex-1 btn-luxe-danger py-2.5 px-2 rounded-full text-xs font-light tracking-wider uppercase">
+                            Close Month ✦
+                        </button>
+                    </div>
+
+                    <button type="button" id="removeMonthBtn" onclick="removeCurrentMonth()" class="w-full btn-luxe-danger py-2.5 px-3 rounded-full text-xs font-medium tracking-wider uppercase flex items-center justify-center gap-1.5">
+                        🗑 Remove This Month
+                    </button>
+                </div>
+
+                <button type="button" id="saveCalendarBtn" onclick="saveCalendarSettings()" class="w-full btn-luxe py-3.5 px-4 rounded-full text-xs font-normal uppercase tracking-[0.2em] flex items-center justify-center gap-2">
+                    <span class="text-amber-300/80 text-[10px]">✦</span> SAVE CALENDAR <span class="text-amber-300/80 text-[10px]">✦</span>
+                </button>
+            </div>
+
+            <!-- Appointments List -->
+            <div class="glass-card rounded-3xl p-6 space-y-4 lg:col-span-2">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                    <h2 class="text-base font-bold uppercase tracking-wider text-amber-100">Client Appointments</h2>
+                    <input type="text" id="searchInput" onkeyup="renderBookings()" placeholder="Search name, date, GCash ref..." 
+                        class="px-4 py-2.5 rounded-full input-field text-sm w-full sm:w-72">
+                </div>
+
+                <div id="bookingsContainer" class="space-y-4 max-h-[640px] overflow-y-auto pr-1">
+                    <p class="text-sm text-gray-300 text-center py-8">Loading appointments...</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz-2fFW6_zpCB4fKE_QEu8A8w9L4tyMRAuiEMHVuOTR7j_SNccz9Z9NNbikW2GkJRWN/exec";
+        
+        const ALL_MONTHS_DATA = [
+            { name: "December", monthNum: 12, year: 2026, startOffset: 2, totalDays: 31 },
+            { name: "January", monthNum: 1, year: 2027, startOffset: 5, totalDays: 31 },
+            { name: "February", monthNum: 2, year: 2027, startOffset: 1, totalDays: 28 },
+            { name: "March", monthNum: 3, year: 2027, startOffset: 1, totalDays: 31 },
+            { name: "April", monthNum: 4, year: 2027, startOffset: 4, totalDays: 30 },
+            { name: "May", monthNum: 5, year: 2027, startOffset: 6, totalDays: 31 },
+            { name: "June", monthNum: 6, year: 2027, startOffset: 2, totalDays: 30 },
+            { name: "July", monthNum: 7, year: 2027, startOffset: 4, totalDays: 31 },
+            { name: "August", monthNum: 8, year: 2027, startOffset: 0, totalDays: 31 },
+            { name: "September", monthNum: 9, year: 2027, startOffset: 3, totalDays: 30 },
+            { name: "October", monthNum: 10, year: 2027, startOffset: 5, totalDays: 31 },
+            { name: "November", monthNum: 11, year: 2027, startOffset: 1, totalDays: 30 },
+            { name: "December", monthNum: 12, year: 2027, startOffset: 3, totalDays: 31 }
+        ];
+
+        let adminPin = "";
+        let currentMonthIndex = 0;
+        let allBookings = [];
+        let dateOverrides = {};
+        let hiddenMonths = [];
+
+        function getActiveMonths() {
+            return ALL_MONTHS_DATA.filter(m => !hiddenMonths.includes(`${m.year}-${m.monthNum}`));
+        }
+
+        function formatCleanTime(rawTime) {
+            if (!rawTime) return "";
+            const str = String(rawTime).trim();
+            const match24 = str.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\b/);
+            if (match24 && str.includes("1899")) {
+                let hours = parseInt(match24[1], 10);
+                const mins = match24[2];
+                const ampm = hours >= 12 ? "PM" : "AM";
+                if (hours > 12) hours -= 12;
+                if (hours === 0) hours = 12;
+                return `${hours}:${mins} ${ampm}`;
+            }
+            return str;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (!pin) return;
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            const origText = btn.innerHTML;
+            btn.innerHTML = `<span class="text-amber-300/80 text-[10px]">✦</span> VERIFYING... <span class="text-amber-300/80 text-[10px]">✦</span>`;
+            btn.disabled = true;
+
+            fetch(`${WEB_APP_URL}?action=admin&pin=${encodeURIComponent(pin)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === "error") {
+                        alert("⚠️ " + data.message);
+                        document.getElementById('adminPinInput').value = "";
+                    } else if (data.status === "success") {
+                        adminPin = pin;
+                        allBookings = data.bookings || [];
+                        dateOverrides = (data.settings && data.settings.dateOverrides) ? data.settings.dateOverrides : {};
+                        hiddenMonths = (data.settings && data.settings.hiddenMonths) ? data.settings.hiddenMonths : [];
+                        currentMonthIndex = 0;
+                        document.getElementById('loginScreen').classList.add('hidden');
+                        document.getElementById('adminDashboard').classList.remove('hidden');
+                        updateStats();
+                        renderBookings();
+                        renderAdminCalendar();
+                    }
+                })
+                .catch(() => alert("⚠️ Connection error. Please try again."))
+                .finally(() => {
+                    btn.innerHTML = origText;
+                    btn.disabled = false;
+                });
+        });
+
+        function logout() {
+            adminPin = "";
+            document.getElementById('adminPinInput').value = "";
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        function loadAdminData() {
+            const container = document.getElementById('bookingsContainer');
+            container.innerHTML = `<p class="text-sm text-amber-200 text-center py-8 animate-pulse">Fetching live schedule from Google Sheets...</p>`;
+
+            fetch(`${WEB_APP_URL}?action=admin&pin=${encodeURIComponent(adminPin)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === "error") {
+                        alert("⚠️ " + data.message);
+                        logout();
+                    } else if (data.status === "success") {
+                        allBookings = data.bookings || [];
+                        dateOverrides = (data.settings && data.settings.dateOverrides) ? data.settings.dateOverrides : {};
+                        hiddenMonths = (data.settings && data.settings.hiddenMonths) ? data.settings.hiddenMonths : [];
+                        const activeMonths = getActiveMonths();
+                        if (currentMonthIndex >= activeMonths.length) {
+                            currentMonthIndex = Math.max(0, activeMonths.length - 1);
+                        }
+                        updateStats();
+                        renderBookings();
+                        renderAdminCalendar();
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    container.innerHTML = `<p class="text-sm text-red-400 text-center py-8">Failed to load data. Please check your Web App URL.</p>`;
+                });
+        }
+
+        function updateStats() {
+            const active = allBookings.filter(b => b.status !== "Cancelled");
+            const confirmed = allBookings.filter(b => b.status === "Confirmed");
+            const pending = allBookings.filter(b => b.status === "Pending");
+
+            document.getElementById('statTotal').innerText = active.length;
+            document.getElementById('statDownpayments').innerText = `₱${(confirmed.length * 200).toLocaleString()}`;
+            document.getElementById('statPending').innerText = pending.length;
+        }
+
+        function renderBookings() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const container = document.getElementById('bookingsContainer');
+
+            const filtered = allBookings.filter(b =>
+                b.fullName.toLowerCase().includes(query) ||
+                b.date.toLowerCase().includes(query) ||
+                formatCleanTime(b.time).toLowerCase().includes(query) ||
+                String(b.gcashRef).toLowerCase().includes(query) ||
+                b.service.toLowerCase().includes(query) ||
+                b.status.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-sm text-gray-300 text-center py-8">No appointments found.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(b => {
+                const isCancelled = b.status === "Cancelled";
+                const isConfirmed = b.status === "Confirmed";
+                const cleanTime = formatCleanTime(b.time);
+                const badgeClass = isCancelled
+                    ? "bg-red-950/70 text-red-300 border-red-500/40"
+                    : isConfirmed
+                        ? "bg-emerald-900/70 text-emerald-300 border-emerald-500/40"
+                        : "bg-amber-900/60 text-amber-200 border-amber-500/40";
+
+                const inspoDisplay = b.nailInspo && b.nailInspo.startsWith('http')
+                    ? `<a href="${b.nailInspo}" target="_blank" class="text-amber-200 underline hover:text-amber-100 break-all">${b.nailInspo}</a>`
+                    : `<span class="text-white font-medium">${b.nailInspo || 'None'}</span>`;
+
+                return `
+                <div class="bg-black/30 border border-white/15 rounded-2xl p-5 flex flex-col sm:flex-row justify-between gap-4 ${isCancelled ? 'opacity-60' : 'hover:border-amber-200/40'} transition">
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="font-bold text-white text-lg tracking-wide ${isCancelled ? 'line-through' : ''}">${b.fullName}</span>
+                            <span class="border px-3 py-0.5 rounded-full font-bold text-xs uppercase tracking-wider ${badgeClass}">
+                                ${b.status}
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 bg-emerald-950/70 border border-emerald-500/30 text-emerald-200 px-3.5 py-1 rounded-full font-bold text-sm">
+                                📅 ${b.date} • ${cleanTime}
+                            </span>
+                        </div>
+
+                        <p class="text-gray-200 text-sm">
+                            💅 <strong class="text-white text-base">${b.service}</strong> <span class="text-gray-300">(${b.nailLength})</span>
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-200 text-sm">
+                            <span>📞 <strong class="text-white font-mono">${b.contactNumber}</strong></span>
+                            <span>💙 GCash Ref: <strong class="text-blue-300 font-mono text-base tracking-wide">${b.gcashRef}</strong></span>
+                        </div>
+
+                        <p class="text-gray-300 text-sm">
+                            ✨ Inspo: ${inspoDisplay}
+                        </p>
+
+                        <div class="flex flex-wrap gap-2.5 pt-1">
+                            <a href="${b.fbLink}" target="_blank" class="px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 hover:bg-blue-500/25 text-xs font-semibold transition">
+                                💬 Open Facebook
+                            </a>
+                            ${b.igLink && b.igLink !== "None" ? `
+                            <a href="${b.igLink}" target="_blank" class="px-3.5 py-1 rounded-full bg-pink-500/15 border border-pink-400/30 text-pink-300 hover:bg-pink-500/25 text-xs font-semibold transition">
+                                📸 Open Instagram
+                            </a>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="flex sm:flex-col justify-end items-stretch sm:items-end gap-2.5 shrink-0">
+                        ${!isConfirmed && !isCancelled ? `
+                        <button onclick="changeBookingStatus(${b.rowNumber}, 'Confirmed')" 
+                            class="btn-luxe-emerald px-4 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase text-center">
+                            ✦ Confirm Payment
+                        </button>` : ''}
+                        ${!isCancelled ? `
+                        <button onclick="changeBookingStatus(${b.rowNumber}, 'Cancelled')" 
+                            class="btn-luxe-danger px-4 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase text-center">
+                            Cancel / Free Slot ✦
+                        </button>` : `
+                        <button onclick="changeBookingStatus(${b.rowNumber}, 'Pending')" 
+                            class="btn-luxe px-4 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase text-center">
+                            ✦ Restore
+                        </button>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function changeBookingStatus(rowNumber, newStatus) {
+            const msg = newStatus === "Cancelled"
+                ? "Cancel this booking and reopen the time slot?"
+                : `Change this booking's status to "${newStatus}"?`;
+            if (!confirm(msg)) return;
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: "updateStatus",
+                    pin: adminPin,
+                    rowNumber: rowNumber,
+                    newStatus: newStatus
+                })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.status === "error") {
+                    alert("⚠️ " + result.message);
+                    if (result.message.includes("PIN")) logout();
+                } else {
+                    loadAdminData();
+                }
+            });
+        }
+
+        function isDefaultBlocked(year, monthNum, day, dayOfWeek) {
+            if (year === 2026 && monthNum === 12) {
+                const allowedDays = [0, 2, 4, 6];
+                return !allowedDays.includes(dayOfWeek) || day === 17;
+            }
+            return true;
+        }
+
+        function renderAdminCalendar() {
+            const activeMonths = getActiveMonths();
+            const grid = document.getElementById('adminCalendarGrid');
+            const prevBtn = document.getElementById('prevMonthBtn');
+            const nextBtn = document.getElementById('nextMonthBtn');
+
+            if (activeMonths.length === 0) {
+                document.getElementById('calendarMonthTitle').innerText = "NO MONTHS";
+                grid.innerHTML = `<p class="col-span-7 text-xs text-gray-400 py-6">All months removed.</p>`;
+                prevBtn.style.opacity = '0';
+                prevBtn.style.pointerEvents = 'none';
+                nextBtn.style.opacity = '0';
+                nextBtn.style.pointerEvents = 'none';
+                return;
+            }
+
+            if (currentMonthIndex >= activeMonths.length) {
+                currentMonthIndex = activeMonths.length - 1;
+            }
+
+            const m = activeMonths[currentMonthIndex];
+            document.getElementById('calendarMonthTitle').innerText = `${m.name} ${m.year}`;
+            grid.innerHTML = '';
+
+            for (let i = 0; i < m.startOffset; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+
+            for (let day = 1; day <= m.totalDays; day++) {
+                const dayOfWeek = (m.startOffset + (day - 1)) % 7;
+                const dateKey = `${m.year}-${m.monthNum}-${day}`;
+                
+                const blocked = dateOverrides.hasOwnProperty(dateKey)
+                    ? dateOverrides[dateKey]
+                    : isDefaultBlocked(m.year, m.monthNum, day, dayOfWeek);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerText = day;
+                btn.className = blocked
+                    ? 'py-2 rounded-lg font-medium bg-red-950/40 text-red-400 line-through border border-red-800/40 hover:opacity-80 transition'
+                    : 'py-2 rounded-lg font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 hover:opacity-80 transition';
+
+                btn.onclick = () => {
+                    dateOverrides[dateKey] = !blocked;
+                    renderAdminCalendar();
+                };
+
+                grid.appendChild(btn);
+            }
+
+            prevBtn.style.opacity = currentMonthIndex === 0 ? '0' : '1';
+            prevBtn.style.pointerEvents = currentMonthIndex === 0 ? 'none' : 'auto';
+
+            nextBtn.style.opacity = currentMonthIndex === activeMonths.length - 1 ? '0' : '1';
+            nextBtn.style.pointerEvents = currentMonthIndex === activeMonths.length - 1 ? 'none' : 'auto';
+        }
+
+        function toggleEntireMonth(openAll) {
+            const activeMonths = getActiveMonths();
+            if (activeMonths.length === 0) return;
+            const m = activeMonths[currentMonthIndex];
+            for (let day = 1; day <= m.totalDays; day++) {
+                const dateKey = `${m.year}-${m.monthNum}-${day}`;
+                dateOverrides[dateKey] = !openAll;
+            }
+            renderAdminCalendar();
+        }
+
+        function removeCurrentMonth() {
+            const activeMonths = getActiveMonths();
+            if (activeMonths.length <= 1) {
+                alert("⚠️ You must keep at least one month in the calendar.");
+                return;
+            }
+            const m = activeMonths[currentMonthIndex];
+            const isConfirmed = confirm(`Are you sure you want to remove ${m.name} ${m.year} from the booking calendar?`);
+            if (!isConfirmed) return;
+
+            const monthKey = `${m.year}-${m.monthNum}`;
+            if (!hiddenMonths.includes(monthKey)) {
+                hiddenMonths.push(monthKey);
+            }
+            if (currentMonthIndex >= getActiveMonths().length) {
+                currentMonthIndex = Math.max(0, getActiveMonths().length - 1);
+            }
+            renderAdminCalendar();
+        }
+
+        function saveCalendarSettings() {
+            const btn = document.getElementById('saveCalendarBtn');
+            btn.innerHTML = `<span class="text-amber-300/80 text-[10px]">✦</span> SAVING... <span class="text-amber-300/80 text-[10px]">✦</span>`;
+            btn.disabled = true;
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: "saveSettings",
+                    pin: adminPin,
+                    settings: {
+                        dateOverrides: dateOverrides,
+                        hiddenMonths: hiddenMonths
+                    }
+                })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.status === "error") {
+                    alert("⚠️ " + result.message);
+                    if (result.message.includes("PIN")) logout();
+                } else {
+                    alert("✅ Calendar changes saved!");
+                }
+            })
+            .finally(() => {
+                btn.innerHTML = `<span class="text-amber-300/80 text-[10px]">✦</span> SAVE CALENDAR <span class="text-amber-300/80 text-[10px]">✦</span>`;
+                btn.disabled = false;
+            });
+        }
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+            if (currentMonthIndex > 0) { currentMonthIndex--; renderAdminCalendar(); }
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+            const activeMonths = getActiveMonths();
+            if (currentMonthIndex < activeMonths.length - 1) { currentMonthIndex++; renderAdminCalendar(); }
+        });
+
+        renderAdminCalendar();
+    </script>
+</body>
+</html>
